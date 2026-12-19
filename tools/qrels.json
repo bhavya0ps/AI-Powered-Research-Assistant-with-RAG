@@ -1,0 +1,12 @@
+[
+ {"query":"What is retrieval augmented generation and how does it use context?","relevant":["01_rag_overview.md"]},
+ {"query":"What are the parameters of BM25 term frequency saturation?","relevant":["02_bm25.md"]},
+ {"query":"How does cosine similarity work for normalized embeddings?","relevant":["03_dense_search.md"]},
+ {"query":"How does reciprocal rank fusion merge ranked lists?","relevant":["04_hybrid_rerank.md"]},
+ {"query":"What factors affect CPU inference latency?","relevant":["05_local_inference.md"]},
+ {"query":"What does mean reciprocal rank measure?","relevant":["06_evaluation.md"]},
+ {"query":"How are scanned image-only PDFs indexed?","relevant":["07_document_processing.md"]},
+ {"query":"Which approach scores a question passage pair jointly?","relevant":["04_hybrid_rerank.md"]},
+ {"query":"What retrieval approach is useful for exact terminology identifiers?","relevant":["02_bm25.md"]},
+ {"query":"How does quantization lower memory requirements?","relevant":["05_local_inference.md"]}
+]

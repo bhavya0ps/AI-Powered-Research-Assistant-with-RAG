@@ -1,0 +1,2 @@
+# Evaluating a retrieval system
+Recall at k measures the fraction of relevant items appearing in the first k results. Mean reciprocal rank (MRR) averages the reciprocal position of the first relevant result, using zero if no relevant result is returned. Median and p95 latency describe typical and tail response times. Evaluate retrieval and generation separately. Report sample size, hardware, model settings and warm versus cold runs. Citation presence is not proof that a generated claim is entailed by its source.

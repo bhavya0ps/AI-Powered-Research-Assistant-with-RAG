@@ -1,0 +1,29 @@
+services:
+  research:
+    build:
+      target: full
+    environment:
+      RAG_PROFILE: full
+      VECTOR_BACKEND: ${VECTOR_BACKEND:-faiss}
+      GENERATOR: llama_cpp
+      LLM_URL: http://llama:8080
+      LLM_MODEL: local
+      DB_PATH: /app/runtime/full.sqlite3
+      MODEL_ROOT: /app/models
+      EMBEDDING_REVISION: ${EMBEDDING_REVISION:-minilm-local-v1}
+      CPU_THREADS: ${CPU_THREADS:-4}
+      CANDIDATES: ${CANDIDATES:-8}
+      TOP_K: ${TOP_K:-3}
+      MAX_NEW_TOKENS: ${MAX_NEW_TOKENS:-160}
+      DENSE_MIN: ${DENSE_MIN:-0.20}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - ./models:/app/models:ro
+    depends_on: [llama]
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-m","/models/model.gguf","--host","0.0.0.0","--port","8080","-c","4096","-ngl","0","-t","${CPU_THREADS:-4}"]
+    volumes: ["./models:/models:ro"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

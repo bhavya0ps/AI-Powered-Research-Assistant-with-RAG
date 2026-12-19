@@ -1,0 +1,2 @@
+# Hybrid retrieval and reranking
+Hybrid retrieval combines lexical BM25 search with dense vector search. Reciprocal rank fusion (RRF) merges ranked lists by adding 1 divided by a constant plus the rank for each retrieved item. RRF avoids comparing raw BM25 values directly against cosine scores. A cross-encoder reranker jointly analyzes a question-passage pair and scores its relevance. Reranking a small candidate set is generally more computationally practical than running a cross-encoder over the entire collection.

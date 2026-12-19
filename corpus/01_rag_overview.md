@@ -1,0 +1,2 @@
+# Retrieval-augmented generation
+Retrieval-augmented generation (RAG) combines document retrieval with a text generator. It first searches a knowledge collection for relevant passages, then provides those passages as context to the generator. Retrieved passages can be shown as evidence and source citations. RAG does not retrain the language model each time documents change. A generator can hallucinate even when retrieved passages are available, so evidence and factual claims should be checked.

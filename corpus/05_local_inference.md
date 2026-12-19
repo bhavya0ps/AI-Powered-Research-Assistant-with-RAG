@@ -1,0 +1,2 @@
+# Local model inference on CPU
+A GGUF quantized model can be served locally with llama.cpp or Ollama. Quantization reduces the precision of model weights and usually lowers memory requirements. CPU inference latency depends on model size, quantization, hardware, context length, and generated token count. Limiting candidate passages and maximum output tokens can reduce latency. Time to first token differs from total response latency; a sub-two-second end-to-end response requires measurement on the target hardware and workload.

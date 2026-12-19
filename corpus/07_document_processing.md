@@ -1,0 +1,2 @@
+# Document indexing and provenance
+Document ingestion extracts text from PDF and text files. A scanned image-only PDF requires optical character recognition before textual retrieval. Chunking splits long text into smaller passages, and overlap helps preserve information near boundaries. Each passage should retain its document identifier, page number where available, and chunk index. Rebuild or update the search index when documents are added or removed.

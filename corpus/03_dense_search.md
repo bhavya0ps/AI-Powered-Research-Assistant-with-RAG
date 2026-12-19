@@ -1,0 +1,2 @@
+# Dense vector retrieval
+Dense retrieval encodes questions and passages into numerical embeddings, often using a sentence transformer. A vector index such as FAISS or ChromaDB searches for nearby embeddings. Cosine similarity compares vectors by their direction, and with normalized embeddings an inner product equals cosine similarity. Dense retrieval can find semantically related passages even when query and document wording differ, but retrieval quality depends on the embedding model and corpus.

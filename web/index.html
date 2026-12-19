@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research Assistant — Local RAG</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
+<body>
+<header><div class="brand"><span class="mark">R</span><div><strong>Research Assistant</strong><small>Local RAG workspace</small></div></div><span id="health" class="health">Connecting…</span></header>
+<main>
+  <aside><section class="library"><div class="section-head"><h2>Document library</h2><span id="count" class="pill">0</span></div>
+  <form id="upload-form"><label for="upload" class="upload-label"><strong>Add a document</strong><small>PDF, TXT or MD · 8 MB max</small><input id="upload" type="file" accept=".pdf,.txt,.md" required></label><button id="upload-btn" type="submit">Index document</button></form>
+  <p id="upload-status" class="note" aria-live="polite">Your documents stay in the local workspace.</p>
+  <div id="documents" class="documents"></div></section>
+  <section class="system"><h2>Retrieval engine</h2><dl><dt>Vector index</dt><dd id="backend">—</dd><dt>Embeddings</dt><dd id="embedding">—</dd><dt>Reranking</dt><dd id="reranker">—</dd><dt>Generator</dt><dd id="generator">—</dd><dt>Indexed chunks</dt><dd id="chunks">—</dd></dl><a href="/docs" target="_blank" rel="noopener">Open API documentation</a></section></aside>
+  <div class="workspace"><section class="intro"><p class="eyebrow">RESEARCH WORKSPACE</p><h1>Ask your documents.</h1><p>Retrieve relevant passages, generate grounded answers, and inspect evidence without sending your questions to a cloud model.</p></section>
+  <section class="panel"><form id="question-form"><label for="question">Research question</label><textarea id="question" rows="3" maxlength="1000" required placeholder="How does reciprocal rank fusion combine search results?"></textarea><div class="controls"><label>Mode <select id="mode"><option value="ask">Answer with sources</option><option value="hybrid">Hybrid retrieval only</option><option value="bm25">BM25 only</option><option value="dense">Dense only</option></select></label><button id="ask-btn" type="submit">Run research query</button></div></form>
+  <div class="examples"><button class="sample" data-q="How does reciprocal rank fusion combine search results?">Hybrid retrieval</button><button class="sample" data-q="What factors affect CPU inference latency?">CPU latency</button><button class="sample" data-q="What does recall at k measure?">Evaluation metrics</button></div>
+  </section>
+  <section class="panel answer-panel"><div class="section-head"><h2>Answer</h2><span class="pill" id="status">Awaiting question</span></div><p id="answer" aria-live="polite">Your answer and cited passages will appear here.</p><div id="timing" class="metrics"></div><p id="latency-note" class="note"></p></section>
+  <section class="panel sources-panel"><div class="section-head"><h2>Evidence</h2><span id="source-count" class="pill">0 sources</span></div><div id="sources"><p class="note">Run a query to see ranked passages.</p></div></section></div>
+</main><footer>Single-user local lab · Citation tags identify retrieved passages, not independently verified facts.</footer>
+</body></html>

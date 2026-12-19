@@ -1,0 +1,29 @@
+# Alternative to compose.full.yaml, not combined with it.
+services:
+  research:
+    build:
+      target: full
+    environment:
+      RAG_PROFILE: full
+      VECTOR_BACKEND: ${VECTOR_BACKEND:-faiss}
+      GENERATOR: ollama
+      LLM_URL: http://ollama:11434
+      LLM_MODEL: ${OLLAMA_MODEL:-qwen2.5:0.5b}
+      DB_PATH: /app/runtime/full.sqlite3
+      MODEL_ROOT: /app/models
+      EMBEDDING_REVISION: ${EMBEDDING_REVISION:-minilm-local-v1}
+      CPU_THREADS: ${CPU_THREADS:-4}
+      CANDIDATES: ${CANDIDATES:-8}
+      TOP_K: ${TOP_K:-3}
+      MAX_NEW_TOKENS: ${MAX_NEW_TOKENS:-160}
+      DENSE_MIN: ${DENSE_MIN:-0.20}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - ./models:/app/models:ro
+    depends_on: [ollama]
+  ollama:
+    image: ollama/ollama:latest
+    volumes: ["ollamadata:/root/.ollama"]
+volumes:
+  ollamadata: {}

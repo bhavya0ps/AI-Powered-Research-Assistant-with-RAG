@@ -1,0 +1,128 @@
+{
+  "generated_utc": "2026-12-19T04:23:12.707499+00:00",
+  "scope": "live_http",
+  "configuration": {
+    "status": "ready",
+    "profile": "demo",
+    "vector_backend": "numpy",
+    "generator": "extractive",
+    "embedding": "hashing-demo",
+    "reranker": "lexical-demo",
+    "documents": 7,
+    "chunks": 7,
+    "cpu_threads": 4,
+    "target_ms": 2000
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processor": "not exposed",
+    "logical_cpus": 9,
+    "numpy": "2.3.5"
+  },
+  "queries": 10,
+  "repeats": 3,
+  "setup_or_health_ms": 56.285,
+  "first_ask_wall_ms": 2.645,
+  "first_answer_status": "answered",
+  "retrieval_methods": {
+    "bm25": {
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "retrieval_server": {
+        "n": 30,
+        "median_ms": 0.032,
+        "p95_ms": 0.065,
+        "min_ms": 0.022,
+        "max_ms": 0.07,
+        "below_2000_ms": 30
+      },
+      "observed_wall": {
+        "n": 30,
+        "median_ms": 1.371,
+        "p95_ms": 2.385,
+        "min_ms": 1.113,
+        "max_ms": 2.704,
+        "below_2000_ms": 30
+      }
+    },
+    "dense": {
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "retrieval_server": {
+        "n": 30,
+        "median_ms": 0.076,
+        "p95_ms": 0.11,
+        "min_ms": 0.061,
+        "max_ms": 0.161,
+        "below_2000_ms": 30
+      },
+      "observed_wall": {
+        "n": 30,
+        "median_ms": 1.455,
+        "p95_ms": 2.205,
+        "min_ms": 1.077,
+        "max_ms": 3.666,
+        "below_2000_ms": 30
+      }
+    },
+    "hybrid": {
+      "recall_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "retrieval_server": {
+        "n": 30,
+        "median_ms": 0.148,
+        "p95_ms": 0.291,
+        "min_ms": 0.095,
+        "max_ms": 0.353,
+        "below_2000_ms": 30
+      },
+      "observed_wall": {
+        "n": 30,
+        "median_ms": 1.538,
+        "p95_ms": 3.596,
+        "min_ms": 1.265,
+        "max_ms": 4.208,
+        "below_2000_ms": 30
+      }
+    }
+  },
+  "answering": {
+    "wall": {
+      "n": 30,
+      "median_ms": 1.656,
+      "p95_ms": 2.283,
+      "min_ms": 1.315,
+      "max_ms": 2.928,
+      "below_2000_ms": 30
+    },
+    "server_total": {
+      "n": 30,
+      "median_ms": 0.221,
+      "p95_ms": 0.432,
+      "min_ms": 0.157,
+      "max_ms": 0.504,
+      "below_2000_ms": 30
+    },
+    "retrieval": {
+      "n": 30,
+      "median_ms": 0.144,
+      "p95_ms": 0.291,
+      "min_ms": 0.114,
+      "max_ms": 0.401,
+      "below_2000_ms": 30
+    },
+    "generation": {
+      "n": 30,
+      "median_ms": 0.061,
+      "p95_ms": 0.158,
+      "min_ms": 0.032,
+      "max_ms": 0.294,
+      "below_2000_ms": 30
+    },
+    "citation_valid_answer_count": 30,
+    "completed": 30
+  },
+  "target_ms": 2000,
+  "target_met_on_warm_p95": true,
+  "limitations": "Small authored corpus/qrels; filename-level retrieval relevance, not factual answer grading. In-process demo uses hashing, lexical reranking and extractive output, not neural inference. Live run includes local HTTP wall time; model warmup and corpus size matter."
+}
