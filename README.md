@@ -1,209 +1,233 @@
-# AI-Powered Research Assistant with RAG 2024
+# Business Chameleon Agent 2025
 
-An offline-first, single-user research application for PDF, Markdown and text
-documents. Search with **BM25 + dense vectors**, fuse ranks, rerank candidates,
-generate a source-tagged answer locally, and inspect the evidence and timings.
-The name follows the proposed 2024 project title; implementation uses contemporary
-library APIs.
+**Offline-first agentic business intelligence and document processing.**
+A local Phi-3 Mini 4K Instruct model selects typed, read-only business tools
+through a bounded LangChain loop. Donut parses receipt images/PDF pages into
+reviewable drafts, and Neo4j persists invoice, supplier, product, line item,
+category and source-document relationships. Streamlit provides an integrated
+analytics and document review workspace.
 
-Two intentionally distinct configurations are provided:
+This project uses the name/year from the brief and contemporary dependency APIs.
+It is a single-workspace research prototype, not an accounting system, production
+fraud detector, multi-tenant SaaS or autonomous financial decision maker.
 
-| Component | Quick demo | Full CPU RAG |
-|---|---|---|
-| Document chunking | Word windows | LlamaIndex SentenceSplitter |
-| Lexical search | Real BM25 | Real BM25 |
-| Dense representations | Deterministic 512-d feature hashing | Local MiniLM sentence-transformer embeddings |
-| Vector backend | NumPy cosine | FAISS IndexFlatIP or ChromaDB cosine |
-| Fusion | Reciprocal rank fusion | Reciprocal rank fusion |
-| Reranking | Token-coverage baseline | Local MiniLM cross-encoder |
-| Answer | Extractive snippets | llama.cpp or Ollama local model |
-| Persistent data | SQLite document/chunk/vector store | Same with neural vectors |
-| Internet at runtime | Not required | Not required after assets are prepared |
+## What's advanced here
 
-**The demo is not a neural LLM. A sub-two-second neural end-to-end response is
-a performance target, not a verified guarantee.** The project includes a
-benchmark to test it on your own CPU and model.
+- **Model:** exact Microsoft Phi-3 Mini 4K Instruct Q4_K_M GGUF (3.8B parameter model),
+  local llama.cpp endpoint, no external LLM service, constrained JSON generation.
+- **OCR:** local Donut CORD-v2 image-to-structured receipt parsing; PDF page
+  rasterization; manual review required for every invoice before ingestion.
+- **Graph:** persistent Neo4j unique constraints, parameterized Cypher,
+  atomic multi-node/relationship writes, source hashes and page provenance.
+- **Analytics:** exact integer minor-unit math, currency isolation, supplier,
+  category and overdue metrics, explicit as-of/date controls and screening flags.
+- **Agent:** Finance, Procurement, Operations, Risk personas; typed LangChain
+  StructuredTools, maximum steps, duplicate call checks, citation validation,
+  tool execution evidence and downloadable trace.
+- **Access:** generated owner/viewer passwords; viewer cannot ingest; optional
+  public read-only synthetic demo. Personas are tool scopes, not access roles.
+- **Dashboard:** KPI cards, charts, document/source preview, editable reviewed
+  invoice fields, knowledge graph visualization, invoice register CSV export.
+- **Evaluation:** 32 core tests, scripted multi-tool trace checks, six-case routing
+  evaluator, real full-stack smoke and NVIDIA VRAM sampling scripts.
 
-## Option A — Quickest start (no Docker or model downloads)
+## System architecture
 
-Requires Python 3.12. Extract this archive, open the project folder in VS Code
-or a terminal, and create a virtual environment.
+![Business Chameleon offline document and agent architecture](docs/03_Business_Chameleon_Architecture.png)
+
+[Editable Draw.io architecture](docs/03_Business_Chameleon_Architecture.drawio) ·
+[Detailed architecture notes](docs/ARCHITECTURE.md)
+
+The ingestion pipeline turns documents into Donut receipt drafts, requires
+human review and validates invoices before committing reviewed records to Neo4j.
+The LangChain agent controller uses local Phi-3 Mini Q4 to choose validated,
+read-only tools; deterministic analytics query graph-backed records and return
+evidence to the bounded agent loop. Final responses are validated and shown with
+tool traces in Streamlit.
+
+The diagram depicts the full model stack; the fixture demo is separate. The
+8 GB VRAM target is not a verified hardware result.
+
+## Full model setup (recommended)
+
+Prerequisites: Python 3.12, Docker Desktop/Engine with Compose v2, storage for
+models/CPU Torch and container images. 16 GB system RAM recommended for the
+combined local services (actual RAM depends on system/model allocation).
+
+For NVIDIA GPU acceleration, install working NVIDIA drivers, NVIDIA container
+support / Docker Desktop GPU support (Windows WSL2), and a recent Compose version
+supporting `gpus: all`. Confirm `nvidia-smi` works. The CPU mode is a fallback.
+
+### Step 1 — Extract and prepare secrets
+
+Open the root project folder in VS Code terminal:
+```bash
+python tools/setup_env.py
+```
+This creates .env with strong distinct passwords. Do not upload it to GitHub.
+OWNER_PASSWORD is for full edit/ingestion; VIEWER_PASSWORD for read-only use.
+
+### Step 2 — Download the actual models (once, online)
 
 ```bash
 python -m venv .venv
 ```
-
 Activate:
 - Windows PowerShell: `.venv\Scripts\Activate.ps1`
 - macOS/Linux: `source .venv/bin/activate`
 
 ```bash
-python -m pip install -r requirements-core.txt
-python tools/run_demo.py
-```
-
-Open **http://127.0.0.1:8000/**. Swagger API documentation is at
-http://127.0.0.1:8000/docs. The app automatically indexes seven short bundled
-educational documents. Upload a PDF/TXT/MD, ask a question, inspect citation
-passages, compare search modes, or remove a document.
-
-Stop with Ctrl+C. Your demo workspace persists in runtime/demo.sqlite3.
-Stop the previous gateway project if it is using port 8000.
-
-## Option B — Docker demo
-
-```bash
-docker compose up --build -d
-docker compose ps
-```
-
-Open the same URL. Docker uses a named persistent data volume, with no vector
-or model server ports exposed. The first build requires internet to fetch the
-image and dependencies. After preparation the demo has no external runtime
-service dependency. Stop with `docker compose down`, without deleting volumes.
-
-## Option C — Full local model stack using llama.cpp (recommended for the concept)
-
-Requires Docker Desktop/Compose v2, Python 3.12, sufficient disk/RAM for CPU
-PyTorch and model weights, and network access for one-time downloads.
-Actual model files are not bundled (large size and independent licenses).
-
-1. In a virtual environment, install only the model-preparation dependency:
-   `python -m pip install "huggingface-hub>=0.28,<2"`.
-2. Run `python tools/prepare_models.py` to download the MiniLM embedding and
-   cross-encoder weights into models/embedding and models/reranker.
-3. Obtain a compatible, licensed **instruction/chat GGUF** model (small quantized
-   CPU model recommended) and place it at **models/model.gguf**. The model must
-   support a usable chat template. Record its source, quantization and checksum.
-4. Optionally copy .env.example to .env and change CPU_THREADS, CANDIDATES,
-   TOP_K, MAX_NEW_TOKENS and VECTOR_BACKEND. The Docker override sets full mode
-   and local llama.cpp server automatically.
-5. Start:
-
-```bash
-docker compose -f compose.yaml -f compose.full.yaml up --build -d
-docker compose -f compose.yaml -f compose.full.yaml ps
-```
-
-The CPU-only llama.cpp server is on the private Compose network at llama:8080,
-not published to the host. Wait for the model to finish loading.
-Check http://127.0.0.1:8000/health for profile=full and vector_backend=faiss.
-Health confirms local indexing, not model readiness; ask a question to verify
-actual generation. If the LLM is still loading the API may return 503; retry after
-inspecting `docker compose -f compose.yaml -f compose.full.yaml logs llama`.
-
-To use **ChromaDB**, set VECTOR_BACKEND=chroma in .env before starting.
-Vectors and texts persist in SQLite; Chroma's ephemeral cosine collection or
-FAISS index is reconstructed from these vectors on startup, without re-embedding.
-To change embedding weights, change EMBEDDING_REVISION and use a fresh DB/re-ingest.
-Do not delete the data volume without backing up your indexed document text.
-
-## Option D — Full Docker using Ollama instead of raw llama.cpp
-
-Prepare the two neural retrieval models with tools/prepare_models.py as above.
-Do not combine the Ollama and llama.cpp override files. Start the Ollama service,
-download a small model while online, then start the full application:
-
-```bash
-docker compose -f compose.yaml -f compose.ollama.yaml up -d ollama
-docker compose -f compose.yaml -f compose.ollama.yaml exec ollama ollama pull qwen2.5:0.5b
-docker compose -f compose.yaml -f compose.ollama.yaml up --build -d
-```
-
-The default is qwen2.5:0.5b as a small example; choose a stronger model if hardware
-permits and set OLLAMA_MODEL in .env to match. No GPU devices are requested;
-the request options specify num_gpu=0. Once pulled, no hosted LLM API is necessary.
-Use Docker log output or service commands to check readiness.
-
-## Option E — Real local model without Docker
-
-Install CPU PyTorch first using its official platform-specific instructions
-(https://pytorch.org/get-started/locally/), then:
-```bash
-python -m pip install -r requirements-full.txt
+python -m pip install "huggingface-hub>=0.28,<1"
 python tools/prepare_models.py
 ```
 
-Run a separate, already installed local model server. For llama.cpp:
+The script downloads precisely:
+- https://huggingface.co/microsoft/Phi-3-mini-4k-instruct-gguf
+  file `Phi-3-mini-4k-instruct-q4.gguf` (Q4_K_M, ~2.2 GiB/2.39 GB).
+  It verifies SHA-256 against official file metadata.
+- https://huggingface.co/naver-clova-ix/donut-base-finetuned-cord-v2
+  into models/donut, with file integrity manifest recorded.
+
+Full model weights are deliberately excluded from the small source ZIP. The
+initial download/build requires network, but runtime uses local models. The
+script permits explicit revisions; consult model cards and licenses. Ensure
+models/Phi-3-mini-4k-instruct-q4.gguf and models/donut/config.json exist.
+Do not substitute another checkpoint without noting the change.
+
+### Step 3 — Start the actual GPU model stack
+
 ```bash
-llama-server -m models/model.gguf --host 127.0.0.1 --port 8080 -c 4096 -ngl 0 -t 4
+docker compose -f compose.yaml -f compose.gpu.yaml up --build -d
+docker compose -f compose.yaml -f compose.gpu.yaml ps
+docker compose -f compose.yaml -f compose.gpu.yaml logs -f phi
 ```
 
-In another terminal:
+The main configuration is CPU by default; the GPU override uses the official
+CUDA llama.cpp server image and requests all Phi layers offloaded with -ngl 99.
+Donut always runs on **CPU**, not alongside Phi-3 in VRAM. Context is 4096,
+parallel inference is 1, model output max 260 tokens and agent max 5 steps.
+This is designed for an **8 GB VRAM target**, not a tested memory guarantee.
+
+If the machine lacks NVIDIA GPU support, use the CPU stack:
 ```bash
-python tools/run_full.py --backend faiss --generator llama_cpp
+docker compose up --build -d
 ```
 
-For installed Ollama, pull the model and start the local Ollama server if not
-already running:
+Wait until logs show Phi model loaded and Neo4j healthy. Open
+**http://127.0.0.1:8501**. Sign in using OWNER_PASSWORD from .env.
+The viewer passphrase cannot add documents. A web server "healthy" status does
+not by itself verify model inference; run the full smoke test.
+
+### Step 4 — Demonstrate full processing
+
+1. In Document intake select data/synthetic_receipt_01.pdf, page 1.
+2. Extract with Donut (CORD receipt parser). Inspect its draft fields.
+3. Enter confirmed invoice number, supplier, dates, INR, line details,
+   tax and total using the source. Compare data/receipt_ground_truth.json.
+   Explicitly review and commit. No unreviewed Donut output reaches graph.
+4. Open graph tab to see Supplier -> Invoice -> SourceDocument and
+   Invoice -> LineItem -> Product / Category relationships.
+5. Choose Finance persona and ask "Show overview and overdue payables."
+   Inspect actual tool calls and evidence IDs [E1], [E2], etc. Use the
+   selected date scope; fixture invoices use 2025 dates.
+6. Try Procurement, Operations and Risk personas. Export the analysis trace.
+7. Log in as viewer to demonstrate read-only mode.
+
+Run actual full-stack verification **inside the running app container**:
 ```bash
-ollama pull qwen2.5:0.5b
-python tools/run_full.py --backend chroma --generator ollama --model qwen2.5:0.5b
+docker compose -f compose.yaml -f compose.gpu.yaml exec app python -m tools.full_smoke
+docker compose -f compose.yaml -f compose.gpu.yaml exec app python -m tools.evaluate --full --output /tmp/full_evaluation.json
+docker compose -f compose.yaml -f compose.gpu.yaml cp app:/tmp/full_evaluation.json reports/full_evaluation.local.json
+```
+For CPU setup use `docker compose exec app ...` with no GPU override.
+Model failures/step limits are reported rather than silently replaced with demo
+answers. The smoke test invokes Donut on a synthetic image; OCR output shape
+is checked, not correctness. The evaluator measures expected tool routes, not
+whether the model's prose accurately entails evidence.
+
+### GPU memory measurement
+
+Start a host terminal before model load (or capture loaded baseline), then run:
+```bash
+python tools/monitor_gpu.py --seconds 180
+```
+In another terminal run the full smoke test and exercise the dashboard. Report
+GPU model/name, total memory, sampled peak, baseline and operation success.
+If GPU OOM, lower -ngl in compose.gpu.yaml (some layers remain on CPU), or reduce
+context e.g. -c 2048 and ensure prompts fit; reduce simultaneous workloads.
+Report the actual observed VRAM and inference latency, not just GGUF file size.
+
+## Quick demo (no big model downloads)
+
+Useful for running the UI instantly. This mode does NOT use trained Phi-3,
+Donut or Neo4j: rule-based tool routing, verified business calculations and
+SQLite fixture persistence are explicit substitutes.
+
+```bash
+python tools/setup_env.py
+python -m pip install -r requirements.txt -r requirements-core.txt
+python tools/run_demo.py
+```
+Skip setup_env.py if .env exists. Open http://127.0.0.1:8501 and sign in.
+10 fictional invoices are seeded once. Manual image/PDF preview and human entry
+work in the owner dashboard, but no OCR is claimed.
+Docker alternative:
+```bash
+docker compose -f compose.demo.yaml up --build -d
 ```
 
-These modes use local weights with Hugging Face/Transformers offline settings.
-Only configured local origins are accepted. Initial downloads/installations need
-network access, but generation/retrieval do not require an external API.
+## Live link — full model vs Streamlit Community Cloud
 
-## Test and benchmark
+**If the real model matters, run the full stack on your own NVIDIA machine and
+tunnel ONLY the Streamlit port.** Do not expose Neo4j or llama.cpp endpoints.
+Read docs/LIVE_DEPLOYMENT.md for a temporary authenticated-within-app demo
+and a permanent access-controlled option. An internet-shareable URL necessarily
+uses a network; local inference remains on your laptop. Never tunnel private
+business invoices with only the lab's shared passphrase.
 
+For a convenient free `.streamlit.app` portfolio link, deploy public_demo.py.
+It is deliberately synthetic and read-only with no downloadable real models.
+Do not describe the public fixture dashboard as genuine Phi-3 inference.
+
+## Tests and evidence
 ```bash
+python -m pip install -r requirements-core.txt
 python -m unittest discover -v
-python -m tools.benchmark --repeats 5
+python -m tools.demo_cli
+python -m tools.evaluate --output reports/demo_evaluation.local.json
 ```
+The executed results are in reports/VALIDATION.md. Docker, Streamlit rendering,
+full neural dependencies, Neo4j, actual Phi-3/Donut inference and GPU measurement
+were unavailable in the artifact environment, so these are explicitly unverified.
+No claim of proven 8 GB VRAM or OCR/LLM accuracy is made.
 
-The first benchmark runs the demo in-process. With a fresh running service,
-benchmark the actual configured pipeline over local HTTP:
-```bash
-python -m tools.benchmark --live --repeats 3 --output reports/full_benchmark.local.json
-```
-For a real full configuration, optionally run:
-```bash
-python tools/full_smoke.py
-```
-Review the report configuration before interpreting latency. Model loading,
-network transfer, prompt prefill, generation and knowledge corpus all matter.
-The report's retrieval recall/MRR are filename-level measures on the seven
-bundled documents, not semantic factuality grades. See docs/BENCHMARKING.md.
-
-## Repository layout
+## Folder structure
 ```text
-AI-Research-Assistant-RAG-2024/
-├── rag/                    API, chunking, embeddings, database, search, reranking, generation
-├── web/                    Responsive offline research dashboard
-├── corpus/                 Seven original educational sample documents
-├── models/                 Instructions for local neural and GGUF model assets
-├── tools/                  Model setup, run scripts, qrels, benchmarks, full smoke test
-├── tests/                  Automated core and HTTP model-contract tests
-├── docs/                   Architecture, benchmark methodology, API and viva guide
-├── reports/                Executed tests and demo benchmark evidence
-├── Dockerfile              Lightweight and full CPU build stages
-├── compose.yaml            Demo setup
-├── compose.full.yaml       FAISS/Chroma + llama.cpp
-├── compose.ollama.yaml     FAISS/Chroma + Ollama
-└── requirements*.txt       Dependency ranges
+Business-Chameleon-Agent-2025/
+├── app.py / public_demo.py   Private Streamlit app / safe public fixture entry
+├── chameleon/                Validated schemas, stores, analytics, agent, Donut
+├── data/                     Synthetic receipt PDFs and human ground truth
+├── models/                   Weight acquisition instructions (weights excluded)
+├── tools/                    Setup, download, evaluation, smoke, GPU monitor
+├── tests/                    32 automated core tests
+├── docs/                     Architecture, deployment, evaluation and viva
+├── reports/                  Actual core test/fixture evaluation evidence
+├── Dockerfile                Demo and full build stages
+├── compose.yaml              Full CPU setup
+├── compose.gpu.yaml          NVIDIA Phi-3 acceleration
+├── compose.demo.yaml         Lightweight setup
+└── requirements*.txt         Public demo/core/full dependency ranges
 ```
 
-## Limitations and safety
-Local single-user educational assistant; not hardened for multi-user or public
-deployment. No application auth, OCR, PDF layout preservation, web search,
-multi-tenant isolation or real-world factuality verification. Source tag validation
-rejects absent/out-of-range citation tags but cannot verify entailment. Treat
-documents/model outputs as untrusted; do not give model tools or secrets.
-Use only trusted PDFs (decompression/parsing can be expensive) and keep loopback
-binding. Document data and embeddings are plaintext in the local SQLite database.
-Deletion removes indexed rows and rebuilds the index; SQLite storage is not a
-guaranteed secure erasure mechanism. Back up the database for long-term retention.
-
-Full neural dependencies, weights, Docker, FAISS/ChromaDB and model servers were
-not available in the build environment. Their integration code/config is provided,
-but actual runtime and latency must be validated after installation. The verified
-demo test and benchmark results are in reports/VALIDATION.md.
-
-## Implementation references
-- LlamaIndex node parsers: https://developers.llamaindex.ai/python/framework/module_guides/loading/node_parsers/modules/
-- Sentence Transformers CrossEncoder: https://www.sbert.net/docs/package_reference/cross_encoder/model.html
-- FAISS metric definitions: https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances
-- Chroma collection/index configuration: https://cookbook.chromadb.dev/core/configuration/
-- llama.cpp server: https://github.com/ggml-org/llama.cpp/tree/master/tools/server
-- Ollama API: https://github.com/ollama/ollama/blob/main/docs/api.md
+## Data and security
+Single workspace, trusted documents only. CORD-v2 specializes in receipts,
+not universal business-document extraction; scanned multipage PDF pages are
+reviewed individually. Supplier, number, dates and currency must be entered
+manually even if OCR gives suggestions. Calculations are exact minor units,
+non-forex, and payment status reflects reviewed snapshots (no bank integration).
+Sources retain file hash/name/page, not the original document binaries; retain
+originals separately. Neo4j graph/database and SQLite contain plaintext reviewed
+records. Owner/viewer shared passwords are not enterprise identity or tenancy.
+Local-only by default; no generated Cypher, arbitrary shell, internet search,
+email, payment or other side-effecting agent tools. Do not rely on model
+prose for facts or decisions without checking tool evidence.
